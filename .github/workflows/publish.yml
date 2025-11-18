@@ -1,4 +1,4 @@
-name: Publish to PyPI
+name: Publish mitchallen-coin to PyPI
 
 on:
   release:
@@ -9,8 +9,10 @@ permissions:
 
 jobs:
   publish:
-    name: Publish to PyPI
+    name: Publish mitchallen-coin to PyPI
     runs-on: ubuntu-latest
+    # Only run for mitchallen-coin releases (tags like v1.0.0)
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, 'roll-v')
     environment:
       name: pypi
       url: https://pypi.org/p/mitchallen-coin
@@ -31,6 +33,9 @@ jobs:
 
       - name: Build package
         run: uv build
+        working-directory: packages/mitchallen-coin
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/mitchallen-coin/dist
